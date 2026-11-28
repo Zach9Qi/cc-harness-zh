@@ -45,7 +45,7 @@
      - 哪些目录是生成代码：不要搜、不要改，要改就改它的源头 …
      - 不明显的入口：配置驱动的路由、依赖注入或插件的注册处、定时任务的注册处
      - monorepo：业务模块 → 包
-     /harness-setup 会按检测结果预填，之后由 /harness-retro 补充。和业务概念相关的位置写进 docs/glossary.md 的“主要位置”。 -->
+     初始化时 AI 会按检测结果预填（见 cc-harness-zh README「初始化」），之后由 /harness-retro 补充。和业务概念相关的位置写进 docs/glossary.md 的“主要位置”。 -->
 
 ## 子 agent
 - 搜索、调研：用 Explore。

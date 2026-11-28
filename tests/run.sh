@@ -78,6 +78,9 @@ list="$D/.claude/state/install-skipped.txt"
 check "已存在的 CLAUDE.md 不被覆盖" grep -qx "# 原有内容" "$D/CLAUDE.md"
 check "跳过清单列出 CLAUDE.md" grep -qx "CLAUDE.md" "$list"
 check "跳过清单第一行是可访问的模板目录" [ -f "$(head -n 1 "$list")/CLAUDE.md" ]
+readme=$(printf '%s\n' "$out" | sed -n 's/^  读 \(.*README\.md\)，.*/\1/p')
+check "安装结束时提示的 README 路径可访问" grep -q "^## 初始化" "$readme"
+check "模板里不再有 harness-setup" [ ! -e "$P/.claude/skills/harness-setup" ]
 
 echo "== lint.sh =="
 run_lint "$P" --all
