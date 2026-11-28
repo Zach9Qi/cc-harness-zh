@@ -21,7 +21,7 @@ jobs:
           - name: macOS (/bin/bash 3.2)
             os: macos-latest
             bash: /bin/bash
-          # 装了 coreutils 的 Mac: 只有 gtimeout 没有 timeout, 用来验证超时的 gtimeout 分支
+          # 装了 coreutils 的 Mac: 用来验证超时 (测试里会再遮住 timeout, 单独验证 gtimeout 分支)
           - name: macOS (/bin/bash 3.2 + coreutils)
             os: macos-latest
             bash: /bin/bash

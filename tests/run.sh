@@ -47,12 +47,13 @@ run_hook() { # $1 项目 $2 hook 文件名; stdin 是 hook 输入; 结果在 $rc
   local p; p=$(native "$1")
   out=$(cd "$1" && CLAUDE_PROJECT_DIR="$p" bash "$1/.claude/hooks/$2" 2>&1); rc=$?
 }
-run_hook_nojq() { # 同上, 但让 lib.sh 以为没有 jq, 走无 jq 的兜底解析
-  local p; p=$(native "$1")
-  out=$(cd "$1" && CLAUDE_PROJECT_DIR="$p" bash -c '
-    command() { if [ "$1" = -v ] && [ "$2" = jq ]; then return 1; fi; builtin command "$@"; }
-    . "$0"' "$1/.claude/hooks/$2" 2>&1); rc=$?
+run_hook_without() { # $1 要隐藏的命令 $2 项目 $3 hook 文件名; hook 里 `command -v $1` 会找不到它
+  local p; p=$(native "$2")
+  out=$(cd "$2" && CLAUDE_PROJECT_DIR="$p" HIDE_CMD="$1" bash -c '
+    command() { if [ "$1" = -v ] && [ "$2" = "$HIDE_CMD" ]; then return 1; fi; builtin command "$@"; }
+    . "$0"' "$2/.claude/hooks/$3" 2>&1); rc=$?
 }
+run_hook_nojq() { run_hook_without jq "$@"; }   # 走无 jq 的兜底解析
 edit_json() { # $1 文件绝对路径 → Edit 工具的 hook 输入
   printf '{"tool_name":"Edit","tool_input":{"file_path":"%s","old_string":"a","new_string":"b"}}' \
     "$(json_str "$(native "$1")")"
@@ -160,6 +161,18 @@ if command -v git >/dev/null 2>&1; then
     check "检查超时会被中断并报告" cond '[ "$rc" = 2 ] && [ "$took" -lt 7 ] && has "超时"'
   else
     sk "检查超时 (没有 timeout / gtimeout)"
+  fi
+
+  # 装了 coreutils 的 Mac 上可能只有 gtimeout; 遮住 timeout, 确认会改用 gtimeout
+  if command -v gtimeout >/dev/null 2>&1; then
+    start=$SECONDS
+    run_hook_without timeout "$S" stop-check.sh <<< '{}'
+    took=$((SECONDS - start))
+    out="$out
+耗时 ${took} 秒"
+    check "没有 timeout 时改用 gtimeout 中断超时" cond '[ "$rc" = 2 ] && [ "$took" -lt 7 ] && has "超时"'
+  else
+    sk "只有 gtimeout 时的超时 (没有 gtimeout)"
   fi
 else
   sk "git 项目里的 Stop 检查 (没有 git)"

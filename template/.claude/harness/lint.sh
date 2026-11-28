@@ -67,7 +67,8 @@ done < <(list_files)
 # 改用 C locale 下的 grep, 按字节匹配「整行都是合法 UTF-8 序列」, 找出第一行不匹配的.
 utf8_line=$(printf '^([\001-\177]|[\302-\337][\200-\277]|\340[\240-\277][\200-\277]|[\341-\354\356\357][\200-\277][\200-\277]|\355[\200-\237][\200-\277]|\360[\220-\277][\200-\277][\200-\277]|[\361-\363][\200-\277][\200-\277][\200-\277]|\364[\200-\217][\200-\277][\200-\277])*$')
 for f in "${text_files[@]+"${text_files[@]}"}"; do
-  bad_line=$(LC_ALL=C grep -naEv -- "$utf8_line" "$f" 2>/dev/null | head -n 1 | cut -d: -f1)
+  # 整个管道都在 C locale 下跑: 输出里带着非法字节, macOS 的 cut 在 UTF-8 locale 下会报 Illegal byte sequence
+  bad_line=$(LC_ALL=C; export LC_ALL; grep -naEv -- "$utf8_line" "$f" 2>/dev/null | head -n 1 | cut -d: -f1)
   [ -n "$bad_line" ] && report "$f:$bad_line 不是合法 UTF-8 (可能是 GBK), 请转成 UTF-8"
   case "$f" in
     # 不用 grep 找 \r: Git Bash 的 grep 会在文本模式下吞掉 CR
