@@ -1,0 +1,2 @@
+# 统一 LF: Windows 上 checkout 时 git 默认会把换行转成 CRLF, shell 脚本带 CRLF 在 bash 下会报 $'\r': command not found
+* text=auto eol=lf

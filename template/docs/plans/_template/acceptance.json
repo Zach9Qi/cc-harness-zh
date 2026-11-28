@@ -1,0 +1,13 @@
+{
+  "spec": "docs/specs/<slug>.md",
+  "rule": "只允许修改 passes 和 evidence. 不删条目, 不改 id 和 description. passes 只有在实际验证后才能改为 true.",
+  "items": [
+    {
+      "id": "AC-1",
+      "description": "<从 spec 复制, 不要改写>",
+      "verify": "<怎么验证: 命令, 操作步骤或要观察的结果>",
+      "passes": false,
+      "evidence": ""
+    }
+  ]
+}

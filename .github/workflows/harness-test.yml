@@ -1,0 +1,39 @@
+# 在 Linux / macOS / Windows (Git Bash) 上跑 tests/run.sh, 确认 install.sh、lint.sh 和四个 hook 在各平台行为一致.
+name: harness-test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (GNU bash)
+            os: ubuntu-latest
+            bash: bash
+          # Claude Code 在 macOS 上调用 hook 时, 默认用的是系统自带的 /bin/bash 3.2 和 BSD 工具
+          - name: macOS (/bin/bash 3.2)
+            os: macos-latest
+            bash: /bin/bash
+          - name: macOS (PATH 里的 bash)
+            os: macos-latest
+            bash: bash
+          - name: Windows (Git Bash)
+            os: windows-latest
+            bash: bash
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 运行冒烟测试
+        env:
+          BASH_BIN: ${{ matrix.bash }}
+        run: ${{ matrix.bash }} tests/run.sh
