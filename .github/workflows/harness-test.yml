@@ -21,9 +21,11 @@ jobs:
           - name: macOS (/bin/bash 3.2)
             os: macos-latest
             bash: /bin/bash
-          - name: macOS (PATH 里的 bash)
+          # 装了 coreutils 的 Mac: 只有 gtimeout 没有 timeout, 用来验证超时的 gtimeout 分支
+          - name: macOS (/bin/bash 3.2 + coreutils)
             os: macos-latest
-            bash: bash
+            bash: /bin/bash
+            setup: brew install coreutils
           - name: Windows (Git Bash)
             os: windows-latest
             bash: bash
@@ -32,6 +34,10 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+
+      - name: 准备环境
+        if: matrix.setup
+        run: ${{ matrix.setup }}
 
       - name: 运行冒烟测试
         env:

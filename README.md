@@ -133,7 +133,7 @@ macOS 默认没有 `timeout` 命令，这时 `HARNESS_CHECK_TIMEOUT` 不生效�
 bash tests/run.sh
 ```
 
-`.github/workflows/harness-test.yml` 会在每次 push 和 PR 时，在 Linux、macOS（分别用系统自带的 `/bin/bash` 3.2 和 PATH 里的 bash）、Windows Git Bash 上各跑一遍。改了 hook 或 lint 之后，没有 Mac 也能靠它确认 macOS 上没坏。
+`.github/workflows/harness-test.yml` 会在每次 push 和 PR 时，在 Linux、macOS（系统自带的 `/bin/bash` 3.2 和 BSD 工具；另一份额外装了 coreutils，用来验证 `gtimeout`）、Windows Git Bash 上各跑一遍。改了 hook 或 lint 之后，没有 Mac 也能靠它确认 macOS 上没坏。
 
 ## 已知局限和可以加的东西
 

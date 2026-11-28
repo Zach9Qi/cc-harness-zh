@@ -16,7 +16,7 @@ if [ "$BASH_BIN" != bash ]; then
   PATH="$WORK/bin:$PATH"; export PATH
 fi
 echo "系统: $(uname -s)    bash: $(bash --version | head -n 1)"
-for t in jq timeout gtimeout iconv git; do
+for t in jq timeout gtimeout git; do
   printf '  %-9s %s\n' "$t" "$(command -v "$t" 2>/dev/null || echo '(无)')"
 done
 echo
@@ -85,7 +85,9 @@ check "全新安装 lint --all 通过" [ "$rc" = 0 ]
 L=$(new_proj lintbad)
 mkdir -p "$L/src/ui"
 printf 'echo hi\r\n' > "$L/bad.sh"
-printf '\304\343\272\303\n' > "$L/gbk.md"                       # GBK 编码的“你好”
+printf 'ok\n\304\343\272\303\n' > "$L/gbk.md"                   # 第 2 行是 GBK 编码的“你好”
+# 合法 UTF-8, 但多字节字符正好跨在第 1024 字节上 (macOS 的 iconv 会误判这种文件)
+{ head -c 1023 /dev/zero | tr '\0' a; printf '中文 ✓ 😀\n'; } > "$L/boundary.md"
 echo 'const m = new Customer()' > "$L/src/a.ts"
 echo '.a { color: #ff0000; }' > "$L/src/ui/a.css"
 set_conf "$L" HARNESS_FORBIDDEN_IDENTIFIERS "Customer:Member"
@@ -93,11 +95,8 @@ set_conf "$L" HARNESS_LINT_UI_DIRS "src/ui"
 run_lint "$L" --all
 check "有问题时 lint 返回非 0" [ "$rc" != 0 ]
 check "lint 发现 CRLF 的 shell 脚本" has "bad.sh:1 shell 脚本含 CRLF"
-if command -v iconv >/dev/null 2>&1; then
-  check "lint 发现非 UTF-8 文件" has "gbk.md:1 不是合法 UTF-8"
-else
-  sk "lint 发现非 UTF-8 文件 (没有 iconv)"
-fi
+check "lint 发现非 UTF-8 文件并报出行号" has "gbk.md:2 不是合法 UTF-8"
+check "lint 不误报跨 1024 字节边界的 UTF-8" cond '! has "boundary.md"'
 check "lint 读到 conf.sh 并拦截禁用标识符" has "src/a.ts:1 使用了禁用标识符 Customer"
 check "lint 读到 conf.sh 并拦截硬编码颜色" has "src/ui/a.css:1 硬编码颜色"
 
